@@ -11,6 +11,7 @@ import io.tarantool.client.box.TarantoolBoxClient;
 import io.tarantool.client.factory.TarantoolFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import java.util.concurrent.TimeUnit;
 
 public final class Main {
 
@@ -42,8 +43,10 @@ public final class Main {
                 .start();
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            LOG.info("Shutting down gRPC server...");
             server.shutdown();
+            try {
+                server.awaitTermination(30, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {}
             repository.close();
         }));
 

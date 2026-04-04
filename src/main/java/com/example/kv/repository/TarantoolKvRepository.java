@@ -46,16 +46,20 @@ public final class TarantoolKvRepository implements KvRepository {
     }
 
     @Override
-    public boolean delete(String key) {
+    public Optional<KvTuple> delete(String key) {
         requireKey(key);
 
-        List<Tuple<KvTuple>> rows = space.select(List.of(key), KvTuple.class).join().get();
-        if (rows.isEmpty()) {
-            return false;
+        var deleted = space.delete(List.of(key), KvTuple.class).join();
+        if (deleted == null) {
+            return Optional.empty();
         }
 
-        space.delete(List.of(key), KvTuple.class).join();
-        return true;
+        KvTuple tuple = deleted.get();
+        if (tuple == null) {
+            return Optional.empty();
+        }
+
+        return Optional.of(tuple);
     }
 
     @Override

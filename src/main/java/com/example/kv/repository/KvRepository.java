@@ -11,7 +11,7 @@ public interface KvRepository extends AutoCloseable {
 
     Optional<byte[]> get(String key);
 
-    boolean delete(String key);
+    Optional<KvTuple> delete(String key);
 
     long count();
 
